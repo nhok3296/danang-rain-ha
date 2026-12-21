@@ -56,6 +56,7 @@ Trong Config Flow / Options Flow, bạn có thể tùy chỉnh:
 
 ### Nhóm Lượng mưa
 - `sensor.danang_rain_nearest` (`mm`): Lượng mưa chu kỳ 10 phút tại trạm gần nhất.
+- `sensor.danang_rain_intensity`: Mức độ mưa theo phân loại của web (`Không mưa`, `Mưa nhỏ`, `Mưa vừa`, `Mưa to`, `Mưa rất to`).
 - `sensor.danang_rain_nearest_name`: Tên trạm mưa gần nhất.
 - `sensor.danang_rain_nearest_distance` (`km`): Khoảng cách đến trạm mưa gần nhất.
 - `sensor.danang_rain_nearby_max` (`mm`): Lượng mưa 10 phút lớn nhất trong các trạm quanh nhà (kèm `max_1h_mm`, `max_today_mm`, `max_24h_mm` trong attributes).

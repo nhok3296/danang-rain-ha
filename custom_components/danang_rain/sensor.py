@@ -121,6 +121,18 @@ SENSOR_DESCRIPTIONS: tuple[DanangRainSensorDescription, ...] = (
         group="rain",
     ),
     DanangRainSensorDescription(
+        key="rain_intensity",
+        object_id="danang_rain_intensity",
+        name="Mức độ mưa gần nhất",
+        icon="mdi:weather-partly-rainy",
+        value_fn=lambda d: d.nearest_rain.intensity_label if d.nearest_rain else "Không có dữ liệu",
+        attrs_fn=lambda d: {
+            "intensity_code": d.nearest_rain.intensity_code if d.nearest_rain else None,
+            "station_name": d.nearest_rain.name if d.nearest_rain else None,
+        },
+        group="rain",
+    ),
+    DanangRainSensorDescription(
         key="rain_nearest_distance",
         object_id="danang_rain_nearest_distance",
         name="Khoảng cách trạm mưa gần nhất",
