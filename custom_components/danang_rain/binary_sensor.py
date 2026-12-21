@@ -32,6 +32,11 @@ class DanangRainBinarySensorDescription(BinarySensorEntityDescription):
     group: str = "rain"
 
 
+def _is_raining(data: DanangRainData, _coord: DanangRainCoordinator) -> bool:
+    """Return True if any nearby station currently records rainfall (> 0 mm in 10m)."""
+    return data.nearby_rain_max_10m_mm is not None and data.nearby_rain_max_10m_mm > 0.0
+
+
 def _is_heavy_rain(data: DanangRainData, coord: DanangRainCoordinator) -> bool:
     """Check if nearby rainfall exceeds configured heavy rain threshold (mm/h)."""
     threshold = coord.heavy_rain_threshold
@@ -58,6 +63,21 @@ def _is_river_warning(data: DanangRainData, coord: DanangRainCoordinator) -> boo
 
 
 BINARY_SENSOR_DESCRIPTIONS: tuple[DanangRainBinarySensorDescription, ...] = (
+    DanangRainBinarySensorDescription(
+        key="raining",
+        object_id="danang_raining",
+        name="Đang có mưa Đà Nẵng",
+        icon="mdi:weather-rainy",
+        device_class=BinarySensorDeviceClass.MOISTURE,
+        is_on_fn=_is_raining,
+        attrs_fn=lambda d, c: {
+            "nearest_rain_10m_mm": d.nearest_rain.rain_10m_mm if d.nearest_rain else None,
+            "nearby_max_10m_mm": d.nearby_rain_max_10m_mm,
+            "nearest_rain_1h_mm": d.nearest_rain.rain_1h_mm if d.nearest_rain else None,
+            "intensity_label": d.nearest_rain.intensity_label if d.nearest_rain else None,
+        },
+        group="rain",
+    ),
     DanangRainBinarySensorDescription(
         key="heavy_rain",
         object_id="danang_heavy_rain",
