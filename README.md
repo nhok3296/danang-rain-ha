@@ -79,7 +79,6 @@ Trong Config Flow / Options Flow, bạn có thể tùy chỉnh:
 ### Nhóm Hệ thống & Cảnh báo
 - `sensor.danang_data_last_update`: Thời điểm cập nhật thành công gần nhất.
 - `sensor.danang_data_status`: Trạng thái dữ liệu (`ok`, `no_nearby_stations`, `partial_error`, `error`).
-- `binary_sensor.danang_raining`: Bật (`on`) khi có trạm trong bán kính đang ghi nhận mưa (`> 0 mm` trong 10 phút gần nhất).
 - `binary_sensor.danang_heavy_rain`: Bật khi mưa vượt ngưỡng mưa lớn.
 - `binary_sensor.danang_flood_warning`: Bật khi có điểm ngập vượt ngưỡng cảnh báo.
 - `binary_sensor.danang_river_level_warning`: Bật khi mực nước sông vượt ngưỡng.
