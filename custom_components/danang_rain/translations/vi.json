@@ -1,0 +1,52 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Thiết lập Đà Nẵng Rain",
+        "description": "Kết nối dữ liệu mưa, điểm ngập và mực nước sông từ muangap.danang.gov.vn dựa trên tọa độ Nhà (zone.home) của Home Assistant.",
+        "data": {
+          "name": "Tên hệ thống",
+          "radius_km": "Bán kính tìm trạm (km)",
+          "station_count": "Số lượng trạm mưa gần nhất",
+          "scan_interval": "Chu kỳ cập nhật (phút)",
+          "heavy_rain_threshold": "Ngưỡng cảnh báo mưa lớn (mm/h)",
+          "flood_warning_threshold": "Ngưỡng cảnh báo ngập (cm)",
+          "river_warning_threshold": "Ngưỡng cảnh báo mực nước sông (m)",
+          "monitor_mode": "Chế độ theo dõi"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Không thể kết nối đến máy chủ muangap-api.danang.gov.vn. Vui lòng thử lại."
+    },
+    "abort": {
+      "already_configured": "Tích hợp Đà Nẵng Rain đã được cấu hình."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Tùy chỉnh Đà Nẵng Rain",
+        "description": "Điều chỉnh bán kính, chu kỳ cập nhật và các ngưỡng cảnh báo.",
+        "data": {
+          "radius_km": "Bán kính tìm trạm (km)",
+          "station_count": "Số lượng trạm mưa gần nhất",
+          "scan_interval": "Chu kỳ cập nhật (phút)",
+          "heavy_rain_threshold": "Ngưỡng cảnh báo mưa lớn (mm/h)",
+          "flood_warning_threshold": "Ngưỡng cảnh báo ngập (cm)",
+          "river_warning_threshold": "Ngưỡng cảnh báo mực nước sông (m)",
+          "monitor_mode": "Chế độ theo dõi"
+        }
+      }
+    }
+  },
+  "selector": {
+    "monitor_mode": {
+      "options": {
+        "all": "Tất cả (Mưa + Ngập + Mực nước sông)",
+        "rain_and_flood": "Mưa và Điểm ngập",
+        "rain_only": "Chỉ theo dõi lượng mưa"
+      }
+    }
+  }
+}

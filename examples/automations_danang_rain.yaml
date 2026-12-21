@@ -1,0 +1,97 @@
+# Automation mẫu cho Đà Nẵng Rain
+# Hỗ trợ notify.thongbao và tts.google_vi_com_vn
+# Có xác nhận ổn định (for:) và cooldown chống gửi lặp
+
+alias: "Cảnh báo mưa lớn Đà Nẵng"
+description: "Thông báo khi lượng mưa quanh nhà vượt ngưỡng ổn định 5 phút, cooldown 30 phút"
+mode: single
+trigger:
+  - platform: state
+    entity_id: binary_sensor.danang_heavy_rain
+    from: "off"
+    to: "on"
+    for:
+      minutes: 5
+condition:
+  - condition: template
+    value_template: >
+      {{ (as_timestamp(now()) - as_timestamp(state_attr('automation.canh_bao_mua_lon_da_nang', 'last_triggered') or 0)) > 1800 }}
+action:
+  - service: notify.thongbao
+    data:
+      title: "Cảnh báo mưa lớn gần nhà"
+      message: >
+        Trạm {{ states('sensor.danang_rain_nearest_name') }} ({{ states('sensor.danang_rain_nearest_distance') }} km):
+        mưa 1h {{ states('sensor.danang_rain_1h') }} mm, lớn nhất quanh nhà 10 phút {{ states('sensor.danang_rain_nearby_max') }} mm.
+  - service: tts.google_vi_com_vn
+    target:
+      entity_id: media_player.loa_thong_bao
+    data:
+      message: >
+        Cảnh báo mưa lớn gần nhà tại khu vực {{ states('sensor.danang_rain_nearest_name') }}.
+        Lượng mưa một giờ đạt {{ states('sensor.danang_rain_1h') }} milimet.
+
+---
+alias: "Cảnh báo ngập lụt nguy hiểm gần nhà"
+description: "Chỉ cảnh báo khi có dữ liệu điểm ngập/tháp báo ngập vượt ngưỡng (không báo theo lượng mưa)"
+mode: single
+trigger:
+  - platform: state
+    entity_id: binary_sensor.danang_flood_warning
+    from: "off"
+    to: "on"
+    for:
+      minutes: 3
+condition:
+  - condition: template
+    value_template: >
+      {{ (as_timestamp(now()) - as_timestamp(state_attr('automation.canh_bao_ngap_lut_nguy_hiem_gan_nha', 'last_triggered') or 0)) > 1800 }}
+action:
+  - service: notify.thongbao
+    data:
+      title: "Cảnh báo ngập lụt gần nhà"
+      message: >
+        Điểm {{ states('sensor.danang_flood_nearest_name') }} ({{ states('sensor.danang_flood_nearest_distance') }} km)
+        đang ngập {{ states('sensor.danang_flood_nearest') }} cm.
+        Số điểm ngập trong bán kính: {{ states('sensor.danang_flood_nearby_count') }}.
+  - service: tts.google_vi_com_vn
+    target:
+      entity_id: media_player.loa_thong_bao
+    data:
+      message: >
+        Cảnh báo ngập lụt gần nhà tại {{ states('sensor.danang_flood_nearest_name') }},
+        mức ngập đo được {{ states('sensor.danang_flood_nearest') }} centimet.
+
+---
+alias: "Thông báo tình trạng ngập đã cải thiện"
+description: "Báo khi cảnh báo ngập chuyển từ on sang off ổn định 10 phút"
+mode: single
+trigger:
+  - platform: state
+    entity_id: binary_sensor.danang_flood_warning
+    from: "on"
+    to: "off"
+    for:
+      minutes: 10
+action:
+  - service: notify.thongbao
+    data:
+      title: "Tình trạng ngập đã cải thiện"
+      message: >
+        Khu vực quanh nhà ({{ states('sensor.danang_flood_nearest_name') }}) hiện đã giảm ngập dưới ngưỡng cảnh báo
+        (mức cao nhất hiện tại: {{ states('sensor.danang_flood_nearby_max') }} cm).
+
+---
+alias: "Cảnh báo mất kết nối dữ liệu Đà Nẵng Rain"
+mode: single
+trigger:
+  - platform: state
+    entity_id: binary_sensor.danang_rain_data_available
+    to: "off"
+    for:
+      minutes: 20
+action:
+  - service: notify.thongbao
+    data:
+      title: "Mất kết nối dữ liệu Đà Nẵng Rain"
+      message: "Không nhận được dữ liệu mới từ muangap.danang.gov.vn trong 20 phút qua. Trạng thái: {{ states('sensor.danang_data_status') }}."

@@ -1,0 +1,12 @@
+{
+  "domain": "danang_rain",
+  "name": "Đà Nẵng Rain",
+  "codeowners": ["@danang-rain-ha"],
+  "config_flow": true,
+  "documentation": "https://github.com/danang-rain-ha/danang-rain-ha",
+  "integration_type": "service",
+  "iot_class": "cloud_polling",
+  "issue_tracker": "https://github.com/danang-rain-ha/danang-rain-ha/issues",
+  "requirements": [],
+  "version": "1.0.0"
+}
