@@ -29,6 +29,7 @@ async def async_get_config_entry_diagnostics(
             "options": dict(entry.options),
         },
         "last_update_success": coordinator.last_update_success,
+        "has_cached_data": coordinator.has_cached_data,
         "last_exception": str(coordinator.last_exception)
         if coordinator.last_exception
         else None,

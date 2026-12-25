@@ -107,9 +107,15 @@ BINARY_SENSOR_DESCRIPTIONS: tuple[DanangRainBinarySensorDescription, ...] = (
         icon="mdi:cloud-check",
         device_class=BinarySensorDeviceClass.CONNECTIVITY,
         entity_category=EntityCategory.DIAGNOSTIC,
-        is_on_fn=lambda d, c: c.last_update_success and d.data_available,
+        is_on_fn=lambda d, c: c.last_update_success and d.api_online and d.data_available,
         attrs_fn=lambda d, c: {
             "data_status": d.data_status,
+            "api_online": d.api_online,
+            "using_cached_data": d.using_cached_data,
+            "cached_endpoints": d.cached_endpoints,
+            "consecutive_failures": d.consecutive_failures,
+            "cache_age_minutes": d.cache_age_minutes,
+            "last_error": d.last_error,
             "rain_stations_in_radius": len(d.nearby_rain_stations),
             "flood_points_in_radius": d.nearby_flood_monitored_count,
             "river_stations_in_radius": len(d.nearby_river_stations),
@@ -167,6 +173,11 @@ class DanangRainBinarySensor(
             model="Hệ thống theo dõi Mưa Ngập",
             entry_type=DeviceEntryType.SERVICE,
         )
+
+    @property
+    def available(self) -> bool:
+        """Return True if coordinator has valid data."""
+        return super().available and self.coordinator.data is not None
 
     @property
     def is_on(self) -> bool | None:

@@ -78,7 +78,7 @@ Trong Config Flow / Options Flow, bạn có thể tùy chỉnh:
 
 ### Nhóm Hệ thống & Cảnh báo
 - `sensor.danang_data_last_update`: Thời điểm cập nhật thành công gần nhất.
-- `sensor.danang_data_status`: Trạng thái dữ liệu (`ok`, `no_nearby_stations`, `partial_error`, `error`).
+- `sensor.danang_data_status`: Trạng thái dữ liệu (`ok`, `no_nearby_stations`, `partial_cached`, `partial_error`, `cached`, `error`).
 - `binary_sensor.danang_heavy_rain`: Bật khi mưa vượt ngưỡng mưa lớn.
 - `binary_sensor.danang_flood_warning`: Bật khi có điểm ngập vượt ngưỡng cảnh báo.
 - `binary_sensor.danang_river_level_warning`: Bật khi mực nước sông vượt ngưỡng.
@@ -92,8 +92,12 @@ Xem file [examples/automations_danang_rain.yaml](examples/automations_danang_rai
 
 ---
 
-## Xử lý lỗi API
+## Xử lý lỗi API & Giữ dữ liệu khi web sập
 
 - Integration sử dụng `aiohttp` bất đồng bộ với timeout `15s` và tự động thử lại tối đa 2 lần nếu gặp lỗi mạng/5xx, không bao giờ làm treo Home Assistant.
-- Nếu một endpoint phụ gặp sự cố, các endpoint còn lại vẫn hoạt động bình thường (`data_status = partial_error`).
+- **Giữ nguyên thông số cũ khi web sập**:
+  - Khi toàn bộ API `muangap-api.danang.gov.vn` bị sập/timeout, mọi sensor và cảnh báo giữ nguyên giá trị gần nhất thay vì chuyển sang `unavailable` (tránh báo giả automation khi web hồi phục).
+  - `sensor.danang_data_status` chuyển sang `cached` (kèm `using_cached_data`, `consecutive_failures`, `cache_age_minutes`, `last_error`), `sensor.danang_data_last_update` giữ nguyên thời điểm cập nhật live cuối cùng, và `binary_sensor.danang_rain_data_available` chuyển sang `off` để cảnh báo mất kết nối.
+  - Khi chỉ một phần endpoint lỗi (hoặc trả danh sách trạm rỗng bất thường), chỉ phần lỗi được giữ từ cache (`data_status = partial_cached`), các endpoint khỏe vẫn cập nhật mới bình thường.
+- **Lưu cache bền vững qua khởi động lại HA**: Dữ liệu gần nhất được lưu vào `.storage/danang_rain.<entry_id>`, nên kể cả khi khởi động lại Home Assistant đúng lúc web đang sập thì thông số cũ vẫn được khôi phục đầy đủ.
 - Có hỗ trợ **Diagnostics** (tải file JSON chẩn đoán ngay trong giao diện thiết bị của HA, tự động ẩn tọa độ nhà).

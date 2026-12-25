@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import asyncio
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import datetime, timedelta, timezone
 import logging
 import math
@@ -149,6 +149,32 @@ class DanangApiSnapshot:
     synthesis: dict[str, Any] = field(default_factory=dict)
     hourly_latest_time: str | None = None
     endpoint_errors: dict[str, str] = field(default_factory=dict)
+    hourly_map: dict[str, dict[str, Any]] = field(default_factory=dict)
+    flood_towers: list[FloodPoint] = field(default_factory=list)
+    flood_reports: list[FloodPoint] = field(default_factory=list)
+    succeeded_endpoints: set[str] = field(default_factory=set)
+
+
+def apply_hourly_to_rain_stations(
+    rain_stations: list[RainStation],
+    hourly_map: dict[str, dict[str, Any]],
+) -> list[RainStation]:
+    """Return copies of rain stations enriched with hourly rainfall metrics."""
+    merged: list[RainStation] = []
+    for st in rain_stations:
+        h_data = hourly_map.get(_normalize_name(st.name))
+        if h_data:
+            merged.append(
+                replace(
+                    st,
+                    rain_1h_mm=h_data.get("rain_1h_mm"),
+                    rain_today_mm=h_data.get("rain_today_mm"),
+                    latest_report_time=h_data.get("latest_report_time"),
+                )
+            )
+        else:
+            merged.append(replace(st))
+    return merged
 
 
 class DanangRainApiClient:
@@ -479,39 +505,44 @@ class DanangRainApiClient:
         hourly_map: dict[str, dict[str, Any]] = {}
         if isinstance(hourly_res, Exception):
             snapshot.endpoint_errors["hourly_report"] = str(hourly_res)
-            _LOGGER.warning("Failed to fetch hourly rain report: %s", hourly_res)
+            _LOGGER.debug("Failed to fetch hourly rain report: %s", hourly_res)
         else:
             hourly_map, snapshot.hourly_latest_time = hourly_res
+            snapshot.hourly_map = hourly_map
+            snapshot.succeeded_endpoints.add("hourly_report")
 
         if isinstance(stations_res, Exception):
             snapshot.endpoint_errors["stations"] = str(stations_res)
-            _LOGGER.warning("Failed to fetch rain stations: %s", stations_res)
+            _LOGGER.debug("Failed to fetch rain stations: %s", stations_res)
         else:
-            for st in stations_res:
-                h_data = hourly_map.get(_normalize_name(st.name))
-                if h_data:
-                    st.rain_1h_mm = h_data.get("rain_1h_mm")
-                    st.rain_today_mm = h_data.get("rain_today_mm")
-                    st.latest_report_time = h_data.get("latest_report_time")
-                snapshot.rain_stations.append(st)
+            snapshot.succeeded_endpoints.add("stations")
+            snapshot.rain_stations = apply_hourly_to_rain_stations(
+                stations_res, hourly_map
+            )
 
         if isinstance(water_res, Exception):
             snapshot.endpoint_errors["water_stations"] = str(water_res)
-            _LOGGER.warning("Failed to fetch water stations: %s", water_res)
+            _LOGGER.debug("Failed to fetch water stations: %s", water_res)
         else:
             towers, rivers = water_res
+            snapshot.succeeded_endpoints.add("water_stations")
+            snapshot.flood_towers = towers
             snapshot.flood_points.extend(towers)
             snapshot.river_stations.extend(rivers)
 
         if isinstance(flood_res, Exception):
             snapshot.endpoint_errors["flood_reports"] = str(flood_res)
-            _LOGGER.warning("Failed to fetch flood reports: %s", flood_res)
+            _LOGGER.debug("Failed to fetch flood reports: %s", flood_res)
         else:
+            snapshot.succeeded_endpoints.add("flood_reports")
+            snapshot.flood_reports = flood_res
             snapshot.flood_points.extend(flood_res)
 
         if isinstance(synth_res, Exception):
             snapshot.endpoint_errors["synthesis_report"] = str(synth_res)
+            _LOGGER.debug("Failed to fetch synthesis report: %s", synth_res)
         else:
+            snapshot.succeeded_endpoints.add("synthesis_report")
             snapshot.synthesis = synth_res
 
         return snapshot

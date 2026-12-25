@@ -36,7 +36,12 @@ class DanangRainSensorDescription(SensorEntityDescription):
 
 def _rain_attrs(data: DanangRainData) -> dict[str, Any]:
     if not data.nearest_rain:
-        return {"status": "no_nearby_stations", "radius_km": data.radius_km}
+        return {
+            "status": "no_nearby_stations",
+            "radius_km": data.radius_km,
+            "is_cached": data.using_cached_data,
+            "cache_age_minutes": data.cache_age_minutes,
+        }
     st = data.nearest_rain
     return {
         "station_id": st.station_id,
@@ -51,6 +56,8 @@ def _rain_attrs(data: DanangRainData) -> dict[str, Any]:
         "intensity_code": st.intensity_code,
         "intensity_label": st.intensity_label,
         "latest_report_time": st.latest_report_time,
+        "is_cached": data.using_cached_data,
+        "cache_age_minutes": data.cache_age_minutes,
         "nearby_stations": [
             {
                 "name": s.name,
@@ -66,7 +73,12 @@ def _rain_attrs(data: DanangRainData) -> dict[str, Any]:
 
 def _flood_attrs(data: DanangRainData) -> dict[str, Any]:
     if not data.nearest_flood:
-        return {"status": "no_nearby_stations", "radius_km": data.radius_km}
+        return {
+            "status": "no_nearby_stations",
+            "radius_km": data.radius_km,
+            "is_cached": data.using_cached_data,
+            "cache_age_minutes": data.cache_age_minutes,
+        }
     fp = data.nearest_flood
     return {
         "point_id": fp.point_id,
@@ -79,12 +91,19 @@ def _flood_attrs(data: DanangRainData) -> dict[str, Any]:
         "is_flooded": fp.is_flooded,
         "monitored_count": data.nearby_flood_monitored_count,
         "active_flood_count": data.nearby_flood_active_count,
+        "is_cached": data.using_cached_data,
+        "cache_age_minutes": data.cache_age_minutes,
     }
 
 
 def _river_attrs(data: DanangRainData) -> dict[str, Any]:
     if not data.nearest_river:
-        return {"status": "no_nearby_stations", "radius_km": data.radius_km}
+        return {
+            "status": "no_nearby_stations",
+            "radius_km": data.radius_km,
+            "is_cached": data.using_cached_data,
+            "cache_age_minutes": data.cache_age_minutes,
+        }
     rs = data.nearest_river
     return {
         "station_id": rs.station_id,
@@ -95,6 +114,8 @@ def _river_attrs(data: DanangRainData) -> dict[str, Any]:
         "address": rs.address,
         "distance_km": rs.distance_km,
         "water_level_m": rs.water_level_m,
+        "is_cached": data.using_cached_data,
+        "cache_age_minutes": data.cache_age_minutes,
     }
 
 
@@ -129,6 +150,8 @@ SENSOR_DESCRIPTIONS: tuple[DanangRainSensorDescription, ...] = (
         attrs_fn=lambda d: {
             "intensity_code": d.nearest_rain.intensity_code if d.nearest_rain else None,
             "station_name": d.nearest_rain.name if d.nearest_rain else None,
+            "is_cached": d.using_cached_data,
+            "cache_age_minutes": d.cache_age_minutes,
         },
         group="rain",
     ),
@@ -304,6 +327,12 @@ SENSOR_DESCRIPTIONS: tuple[DanangRainSensorDescription, ...] = (
         entity_category=EntityCategory.DIAGNOSTIC,
         value_fn=lambda d: d.data_status,
         attrs_fn=lambda d: {
+            "api_online": d.api_online,
+            "using_cached_data": d.using_cached_data,
+            "cached_endpoints": d.cached_endpoints,
+            "consecutive_failures": d.consecutive_failures,
+            "cache_age_minutes": d.cache_age_minutes,
+            "last_error": d.last_error,
             "endpoint_errors": d.endpoint_errors,
             "synthesis": d.synthesis,
             "radius_km": d.radius_km,

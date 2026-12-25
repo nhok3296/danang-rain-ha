@@ -62,6 +62,11 @@ MAX_RETRIES = 2
 RETRY_BACKOFF_SEC = 1.5
 MAX_STATION_PAGES = 15
 
+# Cache / Storage settings
+STORAGE_VERSION = 1
+CACHE_SAVE_MIN_INTERVAL_SEC = 1800  # 30 minutes when data unchanged
+OUTAGE_LOG_REMINDER_CYCLES = 12  # ~1 hour at default 5-minute scan interval
+
 # Rain intensity labels from muangap.danang.gov.vn
 RAIN_INTENSITY_MAP = {
     0: "Không mưa",
